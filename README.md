@@ -1,6 +1,6 @@
 # DynamicQuizChallenge ♒
 
-Plateforme de quiz dynamique et personnalisable avec `NestJS 10` et `NextJS 14`, intégrant l'API OpenAI pour une expérience de jeu interactive et enrichissante.
+Plateforme de quiz dynamique et personnalisable avec `NestJS 12` et `Next.js 16`, intégrant l'API OpenAI pour une expérience de jeu interactive et enrichissante.
 
 ## Description du Projet 📔
 
@@ -54,89 +54,68 @@ Le Défi Quiz à Thème Personnalisé Dynamique combine ces fonctionnalités cl�
 
 ---
 
-## Installation et Configuration 🚩
-
-Pour mettre en place et exécuter ce projet, suivez ces étapes :
-
-### Solution 1️⃣ :
+## Installation et configuration 🚩
 
 ### Prérequis
 
-- Node.js (version recommandée : 20.x)
-- Gestionnaire de paquets `NPM`
-- Base de données (MySQL)
-- Redis pour la gestion des sessions et la scalabilité
+- [Docker](https://docs.docker.com/get-docker/) avec Compose
+- Node.js **26** (LTS, voir `.nvmrc`) et npm, seulement pour lancer le frontend ou le backend hors Docker
 
-### Installation
+Les ports `3001`, `5001`, `3306`, `6379` et `5050` doivent être libres. Sur macOS, le port `5000` est souvent pris par AirPlay (Réglages Système → Général → AirDrop et Handoff).
 
-1. **Cloner le dépôt :** Utilisez `git clone https://github.com/242darkman/DynamicQuizChallenge.git` pour cloner le projet sur votre machine locale.
-2. **Installation des Dépendances :**
-   - Accédez à chaque sous-dossier (`core-dynamic-quizz` et `office-dynamic-quizz`) et exécutez `npm install` pour installer les dépendances.
+### Démarrer avec Docker
 
-### Configuration de l'Environnement
-
-- **Fichiers `.env` :** Créez des fichiers `.env` dans les sous-dossiers pour configurer les variables d'environnement nécessaires (par exemple, les détails de la base de données, les clés API).
-
-### Démarrage du Serveur
-
-- **Backend (NestJS) :** Dans le dossier `core-dynamic-quizz`, exécutez `npm run start:dev` pour démarrer le serveur backend.
-- **Frontend (NextJS) :** Dans le dossier `office-dynamic-quizz`, exécutez `npm run dev` pour lancer le serveur de développement frontend.
-
-### Démarrer le projet
-
-> Assurez-vous que le port 3306 est libre pour que le container puisse être lancé. Il faudra donc stopper le **XAMPP, WAMP, LAMP ou MAMP**
->
-> Ensuite se mettre à la racine du dossier `DynamicQuizChallenge` et lancer les commandes suivantes :
-> Pensez à ajouter dans le fichier `.env` du dossier `core-dynamic-quizz` le variable d'environnement `OPENAI_API_KEY` correspondant à votre clé API OpenAI.
+À la racine du dépôt :
 
 ```bash
-npm install && npm run start:all # pour les systèmes Linux MacOS
+docker compose up --build -d
 ```
 
+La même commande est disponible via `npm run start:all`.
+
+La génération de questions utilise OpenAI par défaut. Pour passer par [OpenRouter](https://openrouter.ai/), exportez `LLM_PROVIDER=openrouter` et `OPENROUTER_API_KEY`. Le modèle se règle avec `LLM_MODEL` (défaut OpenAI : `gpt-3.5-turbo`, défaut OpenRouter : `openai/gpt-4o-mini`).
+
 ```bash
-# pour les systèmes windows
+export OPENAI_API_KEY=sk-...
+# ou
+export LLM_PROVIDER=openrouter
+export OPENROUTER_API_KEY=sk-or-...
+docker compose up --build -d
+```
+
+Sans clé pour le fournisseur choisi, l'application démarre mais la génération de questions échoue.
+
+Logs, arrêt et suppression :
+
+```bash
+docker compose logs -f
+docker compose stop
+docker compose down
+```
+
+MySQL, Redis, l'API NestJS et le site Next.js sont définis dans `docker-compose.yml`. Les images applicatives utilisent `node:26-alpine`.
+
+### Développement local sans Docker
+
+```bash
+nvm use
 npm install
-npm run start:all
+npm run server:dev
+npm run client:dev
 ```
 
-      > Pour consulter les logs du container
-
-```bash
-docker-compose logs
-```
-
-> ### Si vous utiliser **XAMPP, WAMP, LAMP ou MAMP**
->
-> Créer manuellement une base de données au même nom que la variale d'environnement `DB_DATABASE`.
-
-Pour les bases de données `MySQL` ayant ou pas de mot de passe il faudra l'indiquer dans la mettre d'environnement `DB_PASSWORD`.
+MySQL et Redis doivent déjà tourner. Les variables sont lues dans `packages/core-dynamic-quizz/.env` et `packages/office-dynamic-quizz/.env`. La base attendue est `real_time_quizz`. Si MySQL a un mot de passe, renseignez `DB_PASSWORD`. En local, alignez `API_PORT`, `CLIENT_PORT` et `NEXT_PUBLIC_SERVER_URL` : le site doit appeler le port réellement écouté par l'API, et `CLIENT_PORT` doit être le port du navigateur.
 
 ## Documentation
 
-Pour une compréhension détaillée des composants individuels et de leur fonctionnement, veuillez consulter la documentation dans les dossiers respectifs.
+- **Backend (NestJS) :** `packages/core-dynamic-quizz/README.md`
+- **Frontend (Next.js) :** `packages/office-dynamic-quizz/README.md`
 
-- **Backend (NestJS) :** Documentation disponible dans `core-dynamic-quizz/README.md`.
-- **Frontend (NextJS) :** Documentation disponible dans `office-dynamic-quizz/README.md`.
+## Accéder aux services 🌐
 
-  ### Arrêter les containers en cours d'exécution sans les supprimer
-
-```bash
-docker-compose stop
-```
-
-### Arrêter et supprimer les containers en cours d'exécution
-
-```bash
-docker-compose down
-```
-
-## Accéder aux Services via un Navigateur ou un Client API 🌐
-
-Pour une vérification pratique, vous pouvez essayer d'accéder à vos applications via un navigateur ou un client API :
-
-- Pour le **frontend Next.js** 🌐, ouvrez un navigateur et accédez à `http://localhost:3000`.
-- Pour le **backend NestJS** 🔧, utilisez un client API comme Postman ou effectuez une requête curl à `http://localhost:5000`.
-- Pour l'interface **PHPMyAdmin** ouvrez un navigateur et accédez à `http://localhost:5050`
+- **Frontend Next.js :** http://localhost:3001
+- **Backend NestJS :** http://localhost:5001
+- **phpMyAdmin :** http://localhost:5050
 
 ## Crédit image
 
