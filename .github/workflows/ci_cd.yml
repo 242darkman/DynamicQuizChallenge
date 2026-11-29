@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest # Exécute le job sur la dernière version d'Ubuntu
     strategy:
       matrix:
-        node-version: [18.x] # Définit les versions de Node.js à utiliser
+        node-version: [26.x] # Définit les versions de Node.js à utiliser
         include:
           - project-path: packages/core-dynamic-quizz # Chemin vers le backend
             build-script: build
@@ -60,7 +60,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v2
         with:
-          node-version: 18.x
+          node-version: 26.x
 
       - name: Install Dependencies (Backend)
         run: npm install # Installe les dépendances du backend

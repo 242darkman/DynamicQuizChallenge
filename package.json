@@ -1,20 +1,23 @@
 {
   "name": "dynamic-quizz-challenge",
   "version": "0.0.1",
-  "description": "Plateforme de quiz dynamique et personnalisable avec NestJS 10 et NextJS 14, intégrant l'API OpenAI pour une expérience de jeu interactive et enrichissante.",
+  "description": "Plateforme de quiz dynamique et personnalisable avec NestJS 12 et Next.js 16, intégrant l'API OpenAI.",
   "private": true,
+  "engines": {
+    "node": ">=26"
+  },
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "docker:compose": "docker-compose up --build",
-    "server:dev": "cd packages/core-dynamic-quizz && npm install && npm run start:dev",
-    "client:dev": "cd packages/office-dynamic-quizz && npm install && npm run dev",
-    "start:all": "concurrently \"npm run docker:compose\" \"npm run server:dev\" \"npm run client:dev\""
+    "docker:compose": "docker compose up --build",
+    "server:dev": "npm run start:dev -w core-dynamic-quizz",
+    "client:dev": "npm run dev -w office-dynamic-quizz",
+    "start:all": "docker compose up --build"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2",
-    "wait-on": "^7.2.0"
+    "concurrently": "^9.2.1",
+    "wait-on": "^8.0.5"
   },
   "keywords": [
     "ts",
