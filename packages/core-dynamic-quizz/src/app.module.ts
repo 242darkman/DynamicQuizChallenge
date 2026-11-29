@@ -28,7 +28,7 @@ import { UserModule } from 'src/user/user.module';
     }),
     RedisModule.forRoot({
       type: 'single',
-      url: 'redis://localhost:6379',
+      url: process.env.REDIS_URL || 'redis://localhost:6379',
     }),
     DevtoolsModule.register({
       http: process.env.NODE_ENV !== 'production',
@@ -79,7 +79,7 @@ export class AppModule implements NestModule {
    * @return {void}
    */
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(LoggerMiddleware).forRoutes('*');
+    consumer.apply(LoggerMiddleware).forRoutes('{*splat}');
 
     consumer
       .apply(AuthMiddleware)
@@ -89,6 +89,6 @@ export class AppModule implements NestModule {
         { path: 'users/check-username', method: RequestMethod.GET },
         { path: 'users/check-email', method: RequestMethod.GET },
       )
-      .forRoutes('*');
+      .forRoutes('{*splat}');
   }
 }

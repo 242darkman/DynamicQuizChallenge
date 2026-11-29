@@ -24,7 +24,7 @@ async function bootstrap() {
       forbidNonWhitelisted: true, // Refuser les requêtes avec des propriétés non autorisées
     }),
   );
-  await app.listen(process.env.API_PORT, '127.0.0.1');
+  await app.listen(process.env.API_PORT || 5000, process.env.HOST || '0.0.0.0');
   logger.log(`Application is running on: ${await app.getUrl()}`);
 }
 bootstrap();
